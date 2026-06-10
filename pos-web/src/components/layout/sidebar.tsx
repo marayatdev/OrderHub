@@ -6,6 +6,9 @@ import {
     Package,
     Users,
     Settings,
+    Salad,
+    LogOut,
+    Armchair,
 } from "lucide-react";
 
 import {
@@ -16,13 +19,17 @@ import {
 
 import { Button } from "@/components/ui/button";
 import { useState } from "react";
-
+import Link from "next/link";
+import { useAuthStore } from "@/store/auth.store";
+import { api } from "@/lib/axios";
+import { useRouter } from "next/navigation";
 const menu = [
-    { name: "Dashboard", icon: Home },
-    { name: "POS", icon: ShoppingCart },
-    { name: "Products", icon: Package },
-    { name: "Users", icon: Users },
-    { name: "Settings", icon: Settings },
+    { name: "Dashboard", icon: Home, href: "/dashboard" },
+    { name: "POS", icon: ShoppingCart, href: "/pos" },
+    { name: "Menu", icon: Salad, href: "/menu" },
+    { name: "Tables", icon: Armchair, href: "/tables" },
+    { name: "Users", icon: Users, href: "/users" },
+    { name: "Settings", icon: Settings, href: "/settings" },
 ];
 
 export function Sidebar() {
@@ -52,6 +59,21 @@ export function Sidebar() {
 }
 
 function SidebarContent() {
+
+
+    const router = useRouter();
+
+    const handleLogout = async () => {
+        try {
+            await api.post("/auth/logout");
+
+            useAuthStore.getState().logout();
+
+            router.push("/"); // Next.js navigation
+        } catch (error) {
+            console.error("Logout failed:", error);
+        }
+    };
     return (
         <div className="flex h-full flex-col">
             {/* BRAND */}
@@ -67,22 +89,39 @@ function SidebarContent() {
             {/* MENU */}
             <nav className="flex-1 p-3 space-y-1">
                 {menu.map((item) => (
-                    <button
+                    <Link
                         key={item.name}
+                        href={item.href}
                         className="
-              flex w-full items-center gap-3
-              rounded-lg px-3 py-2
-              text-sm
-              text-muted-foreground
-              hover:bg-muted
-              hover:text-foreground
-              transition
-            "
+                            flex items-center gap-3
+                            rounded-lg px-3 py-2
+                            text-sm
+                            text-muted-foreground
+                            hover:bg-muted
+                            hover:text-foreground
+                            transition
+                        "
                     >
                         <item.icon className="size-4" />
                         {item.name}
-                    </button>
+                    </Link>
                 ))}
+
+                <button
+                    onClick={handleLogout}
+                    className="
+                        flex items-center gap-3
+                        rounded-lg px-3 py-2
+                        text-sm
+                        hover:bg-red-50
+                        cursor-pointer
+                        transition
+                        w-full
+                        "
+                >
+                    <LogOut className="size-4" />
+                    Logout
+                </button>
             </nav>
 
             {/* FOOTER */}

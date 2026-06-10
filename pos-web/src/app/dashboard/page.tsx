@@ -50,6 +50,12 @@ export default function DashboardPage() {
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
 
+  const today = new Date().toISOString().split("T")[0];
+  const isInvalidRange =
+    !startDate ||
+    !endDate ||
+    new Date(startDate) > new Date(endDate);
+
   return (
     <div className="space-y-6">
       {/* HEADER */}
@@ -65,14 +71,17 @@ export default function DashboardPage() {
       {/* DATE FILTER */}
       <Card className="p-4">
         <div className="flex flex-col md:flex-row gap-4 md:items-end">
+
           {/* START DATE */}
           <div className="flex flex-col gap-1">
             <label className="text-sm text-muted-foreground">
               Start Date
             </label>
+
             <input
               type="date"
               value={startDate}
+              max={today}   // ❌ ห้ามเลือกอนาคต
               onChange={(e) => setStartDate(e.target.value)}
               className="border rounded-md px-3 py-2 bg-background"
             />
@@ -83,20 +92,28 @@ export default function DashboardPage() {
             <label className="text-sm text-muted-foreground">
               End Date
             </label>
+
             <input
               type="date"
               value={endDate}
+              max={today}   // ❌ ห้ามเลือกอนาคต
               onChange={(e) => setEndDate(e.target.value)}
               className="border rounded-md px-3 py-2 bg-background"
             />
           </div>
 
-          {/* ACTION */}
-          <button className="bg-primary text-white px-4 py-2 rounded-md hover:bg-primary/80 transition">
+          {/* APPLY BUTTON */}
+          <button
+            disabled={isInvalidRange}
+            className={`px-4 py-2 rounded-md transition ${isInvalidRange
+                ? "bg-gray-300 text-gray-500 cursor-not-allowed"
+                : "bg-primary text-white hover:bg-primary/80"
+              }`}
+          >
             Apply Filter
           </button>
 
-          {/* DISPLAY RANGE */}
+          {/* DISPLAY */}
           <div className="text-sm text-muted-foreground ml-auto">
             {startDate && endDate
               ? `${startDate} → ${endDate}`
